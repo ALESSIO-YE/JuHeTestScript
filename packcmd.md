@@ -1,0 +1,1 @@
+pyinstaller JuHeUpper.spec --clean
