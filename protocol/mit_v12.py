@@ -52,8 +52,8 @@ MIT_FB_TYPE_5        = 0x05
 MIT_FORCE_POS_KP_MAX     = 2000.0
 MIT_FORCE_POS_KD_MAX     = 500.0
 MIT_FORCE_POS_POS_MAX    = 12.5      # rad
-MIT_FORCE_POS_VEL_MAX    = 12.56     # rad/s
-MIT_FORCE_POS_TORQUE_MAX = 450.0     # Nm
+MIT_FORCE_POS_VEL_MAX    = 50     # rad/s
+MIT_FORCE_POS_TORQUE_MAX = 25.0     # Nm
 
 # 伺服位置控制模式
 MIT_SERVO_POS_VEL_MAX    = 3276.7    # rpm
@@ -70,8 +70,8 @@ MIT_CFG_ACCEL_MAX        = 20.0      # rad/s
 
 # 反馈报文 1
 MIT_FB1_POS_MAX          = 12.5      # rad
-MIT_FB1_VEL_MAX          = 12.56     # rad/s
-MIT_FB1_CUR_MAX          = 150.0     # A
+MIT_FB1_VEL_MAX          = 50     # rad/s
+MIT_FB1_TOR_MAX          = 25.0     # N
 
 # ==================== 错误码定义 ====================
 
@@ -368,14 +368,14 @@ class MitV12Protocol:
     @classmethod
     def _parse_fb_type_1(cls, node_id: int, data: bytes) -> dict:
         pos_int = (data[1] << 8) | data[2]
-        vel_int = (data[3] << 4) | ((data[4] >> 4) & 0x0F)
-        cur_int = ((data[4] & 0x0F) << 8) | data[5]
-        motor_temp = data[6]
+        vel_int = (data[3] << 8) | data[4]
+        cur_int = (data[5] << 8) | data[6]
+        motor_temp = data[7]
         mos_temp = data[7]
 
         pos = pos_int * (MIT_FB1_POS_MAX * 2) / 65535 - MIT_FB1_POS_MAX
-        vel = vel_int * (MIT_FB1_VEL_MAX * 2) / 4095 - MIT_FB1_VEL_MAX
-        cur = cur_int * (MIT_FB1_CUR_MAX * 2) / 4095 - MIT_FB1_CUR_MAX
+        vel = vel_int * (MIT_FB1_VEL_MAX * 2) / 65535 - MIT_FB1_VEL_MAX
+        cur = cur_int * (MIT_FB1_TOR_MAX * 2) / 65535 - MIT_FB1_TOR_MAX
 
         return {
             "can_id": cls.make_ctrl_rx_id(node_id),
@@ -386,7 +386,6 @@ class MitV12Protocol:
             "vel": vel,
             "current": cur,
             "motor_temperature": motor_temp - 50,
-            "mos_temperature": mos_temp - 50,
         }
 
     @classmethod
